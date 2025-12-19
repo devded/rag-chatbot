@@ -15,7 +15,11 @@ from const import (
     SYSTEM_PROMPT_STRICT,
     USER_PROMPT_STRICT_TEMPLATE,
     SYSTEM_PROMPT_DEFAULT,
-    USER_PROMPT_DEFAULT_TEMPLATE
+    USER_PROMPT_DEFAULT_TEMPLATE,
+    APP_TITLE,
+    LAYOUT,
+    SIDEBAR_STATE,
+    CUSTOM_CSS
 )
 
 # Load environment variables from .env
@@ -30,93 +34,14 @@ except Exception:
 
 # Page config
 st.set_page_config(
-    page_title='RAG Chatbot',
-    layout='wide',
-    initial_sidebar_state='expanded',
+    page_title=APP_TITLE,
+    layout=LAYOUT,
+    initial_sidebar_state=SIDEBAR_STATE,
     menu_items={}
 )
 
 # Custom CSS for modern UI
-st.markdown(r"""
-<style>
-    /* General body and font styles */
-    body {
-        font-family: 'Inter', sans-serif; /* A more modern font */
-    }
-
-    /* Main container and header */
-    .main .block-container {
-        padding-top: 2rem;
-    }
-    h1 {
-        font-weight: 700;
-        color: #111827; /* Darker text for better contrast */
-    }
-
-    /* Chat message styling for a cleaner look */
-    .stChatMessage {
-        padding: 1.25rem;
-        border-radius: 0.75rem;
-        margin: 1rem 0;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        border: 1px solid #e5e7eb;
-    }
-
-    /* Custom boxes for thinking, response, and sources */
-    .thinking-box, .response-box, .sources-box {
-        padding: 1rem 1.25rem;
-        margin: 1rem 0;
-        border-radius: 0.5rem;
-        border-left-width: 4px;
-    }
-    .thinking-box {
-        background-color: #fefce8;
-        border-left-color: #facc15;
-        color: #713f12;
-    }
-    .response-box {
-        background-color: #f0fdf4;
-        border-left-color: #4ade80;
-        color: #166534;
-    }
-    .sources-box {
-        background-color: #eff6ff;
-        border-left-color: #60a5fa;
-        color: #1e40af;
-    }
-
-    /* General button styling */
-    .stButton>button {
-        border-radius: 0.5rem;
-        font-weight: 600;
-        padding: 0.5rem 1rem;
-    }
-    
-    /* Primary button for emphasis */
-    .stButton>button[kind="primary"] {
-        background-color: #2563eb;
-        color: white;
-    }
-
-    /* Expander styling for a card-like feel */
-    .stExpander {
-        border: 1px solid #e5e7eb;
-        border-radius: 0.75rem;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-    .stExpander summary {
-        font-weight: 600;
-        font-size: 0.9rem;
-        padding: 0.5rem 1rem;
-    }
-
-    /* Styling for the DB Inspector page */
-    div[data-testid="stExpander"] div[data-testid="stVerticalBlock"] {
-        padding-left: 1rem;
-        padding-right: 1rem;
-    }
-</style>
-""", unsafe_allow_html=True)
+st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
 # Header
 col1, col2 = st.columns([0.8, 0.2], gap='large')
