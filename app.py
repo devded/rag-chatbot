@@ -146,6 +146,13 @@ with st.sidebar:
                 help='When enabled, the chatbot will refuse to answer questions not covered in your documents'
             )
             st.session_state['strict_mode'] = strict_mode
+            
+            llm_only = st.checkbox(
+                'LLM Only Mode (Do not use documents)',
+                value=False,
+                help='When enabled, the chatbot will answer from its own knowledge base without searching your documents'
+            )
+            st.session_state['llm_only'] = llm_only
         
         st.divider()
         
@@ -260,12 +267,16 @@ if page == "Chat":
         st.session_state.last_processed = user_input
         
         # Query vector store
-        with st.spinner('🔍 Searching documents...'):
-            try:
-                results = store.query(user_input, k=3)  # Reduced from 5 to 3 to avoid token limits
-            except Exception as e:
-                st.error(f'❌ Error querying documents: {e}')
-                st.stop()
+        results = []
+        llm_only = st.session_state.get('llm_only', False)
+        
+        if not llm_only:
+            with st.spinner('🔍 Searching documents...'):
+                try:
+                    results = store.query(user_input, k=3)  # Reduced from 5 to 3 to avoid token limits
+                except Exception as e:
+                    st.error(f'❌ Error querying documents: {e}')
+                    st.stop()
         
         # Prepare context and sources with token management
         context_parts = []
@@ -305,8 +316,17 @@ if page == "Chat":
                     
                     # Check strict mode setting
                     strict_mode = st.session_state.get('strict_mode', True)
+                    llm_only = st.session_state.get('llm_only', False)
                     
-                    if strict_mode:
+                    if llm_only:
+                        system_prompt = """You are a helpful assistant. Answer the question based on your general knowledge.
+Format your response:
+- Show your reasoning in <think></think> tags
+- Then provide your answer"""
+                        
+                        user_prompt = f"Question: {user_input}"
+                    
+                    elif strict_mode:
                         system_prompt = """You are a RAG (Retrieval-Augmented Generation) assistant. Your role is to answer questions ONLY based on the provided context from documents.
 
 CRITICAL RULES:
