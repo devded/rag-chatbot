@@ -18,7 +18,8 @@ def render_inspector(services):
         st.warning("No collections found in this ChromaDB instance.")
     else:
         collection_names = [c.name for c in collections]
-        selected_collection_name = st.selectbox("Select a collection to inspect:", collection_names)
+        # Automatically select the first collection
+        selected_collection_name = collection_names[0] if collection_names else None
 
         if selected_collection_name:
             try:
