@@ -26,19 +26,19 @@ def render_sidebar(services):
             
             # RAG Settings
             with st.expander('🎛️ RAG Settings', expanded=False):
-                strict_mode = st.checkbox(
-                    'Strict Mode (Answer only from documents)',
-                    value=True,
-                    help='When enabled, the chatbot will refuse to answer questions not covered in your documents'
-                )
-                st.session_state['strict_mode'] = strict_mode
+                mode_options = ["Strict RAG", "Default (RAG)", "LLM Only"]
                 
-                llm_only = st.checkbox(
-                    'LLM Only Mode (Do not use documents)',
-                    value=False,
-                    help='When enabled, the chatbot will answer from its own knowledge base without searching your documents'
+                # key='rag_mode' automatically persists the selection in st.session_state.rag_mode
+                # We default to Strict RAG (index 0) if not set
+                if 'rag_mode' not in st.session_state:
+                    st.session_state.rag_mode = "Strict RAG"
+                
+                st.radio(
+                    "Response Mode",
+                    options=mode_options,
+                    key="rag_mode",
+                    help="Strict: Only docs. Default: Docs + General. LLM Only: No docs."
                 )
-                st.session_state['llm_only'] = llm_only
             
             st.divider()
             

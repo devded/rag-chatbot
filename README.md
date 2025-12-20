@@ -84,6 +84,10 @@ A modular Retrieval-Augmented Generation (RAG) chatbot built with **Streamlit**,
 
 4.  **Chat:**
     -   Navigate to the **Chat** page via the Sidebar.
+    -   **Response Models**:
+        -   **Strict RAG**: The bot will *only* answer using information found in your uploaded documents. If the answer isn't there, it will say so.
+        -   **Default (RAG)**: The bot prioritizes your documents but will use its own general knowledge to fill in gaps or answer outside questions.
+        -   **LLM Only**: The bot ignores your documents and acts like a standard AI assistant (ChatGPT-style).
     -   Ask questions about your documents.
 
 5.  **Inspect Database:**

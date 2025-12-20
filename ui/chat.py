@@ -69,7 +69,11 @@ def render_chat(services):
         
         # Query vector store
         results = []
-        llm_only = st.session_state.get('llm_only', False)
+        
+        # Derive modes from the radio button state
+        rag_mode = st.session_state.get('rag_mode', 'Strict RAG')
+        llm_only = (rag_mode == "LLM Only")
+        strict_mode = (rag_mode == "Strict RAG")
         
         if not llm_only:
             with st.spinner('🔍 Searching documents...'):
@@ -110,7 +114,6 @@ def render_chat(services):
         with st.spinner('🤖 Generating response...'):
             from const import API_KEY_ENV_VAR
             api_key = os.getenv(API_KEY_ENV_VAR)
-            strict_mode = st.session_state.get('strict_mode', True)
             
             response_data = chat_service.generate_response(
                 user_input=user_input,
