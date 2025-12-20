@@ -1,12 +1,13 @@
 
 import chromadb
 import os
+from const import EMBEDDING_MODEL_NAME
 
 DEFAULT_CHROMA_DIR = os.path.abspath('./chromadb_store')
 
 
 class VectorStore:
-    def __init__(self, chroma_dir: str = DEFAULT_CHROMA_DIR, collection_name: str = 'docs', embedding_model_name: str = 'sentence-transformers/all-MiniLM-L6-v2'):
+    def __init__(self, chroma_dir: str = DEFAULT_CHROMA_DIR, collection_name: str = 'docs', embedding_model_name: str = EMBEDDING_MODEL_NAME):
         self.client = chromadb.PersistentClient(path=chroma_dir)
         self.collection = None
         self.collection_name = collection_name

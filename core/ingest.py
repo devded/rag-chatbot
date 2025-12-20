@@ -2,14 +2,15 @@
 import os
 from tqdm import tqdm
 import chromadb
-from utils import load_documents_from_dir, chunk_text
+from .utils import load_documents_from_dir, chunk_text
+from const import EMBEDDING_MODEL_NAME
 
 
 DEFAULT_CHROMA_DIR = os.path.abspath('./chromadb_store')
 
 
 class Ingestor:
-    def __init__(self, chroma_dir: str = DEFAULT_CHROMA_DIR, embedding_model_name: str = 'sentence-transformers/all-MiniLM-L6-v2'):
+    def __init__(self, chroma_dir: str = DEFAULT_CHROMA_DIR, embedding_model_name: str = EMBEDDING_MODEL_NAME):
         self.client = chromadb.PersistentClient(path=chroma_dir)
         self.model_name = embedding_model_name
 
