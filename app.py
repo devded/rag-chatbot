@@ -5,9 +5,9 @@ os.environ["TOKENIZERS_PARALLELISM"] = "false"
 import streamlit as st
 from dotenv import load_dotenv
 from services import IngestionService, VectorDBService, ChatService
-from ui.sidebar import render_sidebar
-from ui.chat import render_chat
-from ui.inspector import render_inspector
+from ui.sidebar import SidebarUI
+from ui.chat import ChatUI
+from ui.inspector import InspectorUI
 from const import (
     APP_TITLE,
     LAYOUT,
@@ -46,11 +46,14 @@ with col1:
     st.markdown('Ask questions about your documents using AI-powered retrieval')
 
 # Render Sidebar and get current page
-page = render_sidebar(services)
+sidebar_ui = SidebarUI(services)
+page = sidebar_ui.render()
 
 # Render Main Content
 if page == "Chat":
-    render_chat(services)
+    chat_ui = ChatUI(services)
+    chat_ui.render()
 elif page == "DB Inspector":
-    render_inspector(services)
+    inspector_ui = InspectorUI(services)
+    inspector_ui.render()
 

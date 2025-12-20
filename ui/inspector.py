@@ -2,21 +2,31 @@ import streamlit as st
 import pandas as pd
 from services import VectorDBService
 
-def render_inspector(services):
-    st.header("🔍 Vector DB Inspector")
-    chroma_dir_inspector = st.text_input('ChromaDB Directory', value='./chromadb_store', help='Path to inspect', key='inspector_chroma_dir')
-    
-    vector_service = VectorDBService(chroma_dir=chroma_dir_inspector)
+class InspectorUI:
+    def __init__(self, services):
+        self.services = services
 
-    try:
-        collections = vector_service.get_collections()
-    except Exception as e:
-        st.error(f"Error connecting to ChromaDB: {e}")
-        st.stop()
+    def render(self):
+        st.header("🔍 Vector DB Inspector")
+        self.chroma_dir = st.text_input('ChromaDB Directory', value='./chromadb_store', help='Path to inspect', key='inspector_chroma_dir')
+        
+        self.vector_service = VectorDBService(chroma_dir=self.chroma_dir)
 
-    if not collections:
-        st.warning("No collections found in this ChromaDB instance.")
-    else:
+        collections = self._get_collections()
+
+        if not collections:
+            st.warning("No collections found in this ChromaDB instance.")
+        else:
+            self._render_collection_data(collections)
+
+    def _get_collections(self):
+        try:
+            return self.vector_service.get_collections()
+        except Exception as e:
+            st.error(f"Error connecting to ChromaDB: {e}")
+            st.stop()
+
+    def _render_collection_data(self, collections):
         collection_names = [c.name for c in collections]
         # Automatically select the first collection
         selected_collection_name = collection_names[0] if collection_names else None
@@ -26,7 +36,7 @@ def render_inspector(services):
                 st.success(f"Displaying data for collection: **`{selected_collection_name}`**")
                 
                 with st.spinner("Loading data..."):
-                    data = vector_service.get_collection_data(selected_collection_name)
+                    data = self.vector_service.get_collection_data(selected_collection_name)
                     
                     if not data['ids']:
                         st.info("This collection is empty.")
