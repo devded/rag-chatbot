@@ -50,6 +50,7 @@ SIDEBAR_STATE = 'expanded'
 
 # Model Configuration
 LLM_MODEL_NAME = 'qwen/qwen3-32b'
+
 EMBEDDING_MODEL_NAME = 'sentence-transformers/all-MiniLM-L6-v2'
 API_KEY_ENV_VAR = 'GROQ_API_KEY'
 
