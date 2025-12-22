@@ -2,6 +2,7 @@
 import chromadb
 import os
 from const import EMBEDDING_MODEL_NAME
+from .embeddings import get_embedding_function
 
 DEFAULT_CHROMA_DIR = os.path.abspath('./chromadb_store')
 
@@ -11,11 +12,17 @@ class VectorStore:
         self.client = chromadb.PersistentClient(path=chroma_dir)
         self.collection = None
         self.collection_name = collection_name
+        self.embedding_function = get_embedding_function(embedding_model_name)
+        
         try:
-            self.collection = self.client.get_collection(collection_name)
-        except Exception:
-            # Use default embedding function (ONNX-based, more compatible)
-            self.collection = self.client.create_collection(collection_name)
+            self.collection = self.client.get_or_create_collection(name=collection_name, embedding_function=self.embedding_function)
+        except Exception as e:
+            if "Embedding function conflict" in str(e):
+                print(f"Warning: Embedding function conflict detected. Recreating collection '{collection_name}'...")
+                self.client.delete_collection(name=collection_name)
+                self.collection = self.client.create_collection(name=collection_name, embedding_function=self.embedding_function)
+            else:
+                raise e
 
     def query(self, text: str, k: int = 5):
         res = self.collection.query(query_texts=[text], n_results=k)
