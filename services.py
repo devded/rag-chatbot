@@ -4,6 +4,7 @@ import chromadb
 import pandas as pd
 from core.ingest import Ingestor
 from core.vectorstore import VectorStore
+from core.metrics import MetricsService
 from const import (
     SYSTEM_PROMPT_LLM_ONLY,
     SYSTEM_PROMPT_STRICT,

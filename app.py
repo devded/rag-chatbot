@@ -4,7 +4,7 @@ os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 import streamlit as st
 from dotenv import load_dotenv
-from services import IngestionService, VectorDBService, ChatService
+from services import IngestionService, VectorDBService, ChatService, MetricsService
 from ui.sidebar import SidebarUI
 from ui.chat import ChatUI
 from ui.inspector import InspectorUI
@@ -34,7 +34,8 @@ if 'services' not in st.session_state:
     st.session_state.services = {
         'chat_service': ChatService(),
         'ingestion_service': None, # Initialized when dir is known or default
-        'vector_service': VectorDBService(chroma_dir='./chromadb_store') # Default
+        'vector_service': VectorDBService(chroma_dir='./chromadb_store'), # Default
+        'metrics_service': MetricsService(data_dir='./data')
     }
 
 services = st.session_state.services

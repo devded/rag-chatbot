@@ -19,6 +19,8 @@ class SidebarUI:
                 st.divider()
                 self._render_ingestion_section()
                 st.divider()
+                self._render_metrics_section()
+                st.divider()
                 st.caption('💡 Tip: Place your PDF/TXT/CSV/Image files in the "data" folder and click "Ingest Documents"')
             
             return page
@@ -78,3 +80,22 @@ class SidebarUI:
                             st.success(f'✅ Successfully indexed {n} chunks')
                         except Exception as e:
                             st.error(f'Error: {str(e)[:100]}')
+
+    def _render_metrics_section(self):
+        # Metrics Display
+        with st.expander('📊 Quantitative Metrics', expanded=False):
+            if 'metrics_service' in self.services:
+                stats = self.services['metrics_service'].get_aggregate_stats()
+                
+                c1, c2 = st.columns(2)
+                c1.metric("Total Requests", stats['total_requests'])
+                c2.metric("Success Rate", f"{stats['success_rate']}%")
+                
+                c3, c4 = st.columns(2)
+                c3.metric("Avg Response", f"{stats['avg_response_time']}s")
+                c4.metric("Pos. Feedback", f"{stats['positive_feedback_rate']}%")
+                
+                if st.button("🔄 Refresh Stats"):
+                    st.rerun()
+            else:
+                st.caption("Metrics service not available")
