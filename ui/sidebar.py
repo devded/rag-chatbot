@@ -19,7 +19,9 @@ class SidebarUI:
                 st.divider()
                 self._render_ingestion_section()
                 st.divider()
-                st.caption('💡 Tip: Place your PDF/TXT/CSV/Image files in the "data" folder and click "Ingest Documents"')
+                self._render_metrics_section()
+                st.divider()
+                st.caption('Tip: Place your PDF/TXT/CSV/Image files in the "data" folder and click "Ingest Documents"')
             
             return page
 
@@ -39,7 +41,7 @@ class SidebarUI:
 
     def _render_rag_settings(self):
         # RAG Settings
-        with st.expander('🎛️ RAG Settings', expanded=False):
+        with st.expander('RAG Settings', expanded=False):
             mode_options = ["Strict RAG", "Default (RAG)", "LLM Only"]
             
             if 'rag_mode' not in st.session_state:
@@ -54,7 +56,7 @@ class SidebarUI:
 
     def _render_ingestion_section(self):
         # Document Ingestion
-        with st.expander('📚 Document Ingestion', expanded=True):
+        with st.expander('Document Ingestion', expanded=True):
             chroma_dir = st.text_input('ChromaDB Directory', value='./chromadb_store', help='Path to store embeddings')
             source_dir = st.text_input('Data Directory', value='data', help='Directory with PDF/TXT/CSV/Image files')
             
@@ -68,7 +70,7 @@ class SidebarUI:
             with col2:
                 overlap = st.number_input('Overlap', value=64, step=16, min_value=0)
             
-            if st.button('📤 Ingest Documents', width='stretch', type='secondary'):
+            if st.button('Ingest Documents', width='stretch', type='secondary'):
                 if not os.path.isdir(source_dir):
                     st.error(f'❌ Directory not found: {source_dir}')
                 else:
@@ -78,3 +80,22 @@ class SidebarUI:
                             st.success(f'✅ Successfully indexed {n} chunks')
                         except Exception as e:
                             st.error(f'Error: {str(e)[:100]}')
+
+    def _render_metrics_section(self):
+        # Metrics Display
+        with st.expander('Quantitative Metrics', expanded=False):
+            if 'metrics_service' in self.services:
+                stats = self.services['metrics_service'].get_aggregate_stats()
+                
+                c1, c2 = st.columns(2)
+                c1.metric("Total Requests", stats['total_requests'])
+                c2.metric("Success Rate", f"{stats['success_rate']}%")
+                
+                c3, c4 = st.columns(2)
+                c3.metric("Avg Response", f"{stats['avg_response_time']}s")
+                c4.metric("Pos. Feedback", f"{stats['positive_feedback_rate']}%")
+                
+                if st.button("Refresh Stats"):
+                    st.rerun()
+            else:
+                st.caption("Metrics service not available")

@@ -4,6 +4,7 @@ import chromadb
 import pandas as pd
 from core.ingest import Ingestor
 from core.vectorstore import VectorStore
+from core.metrics import MetricsService
 from const import (
     SYSTEM_PROMPT_LLM_ONLY,
     SYSTEM_PROMPT_STRICT,
@@ -112,6 +113,10 @@ class ChatService:
                     else:
                         thinking = None
                         answer = full_response
+                    
+                    # Strip in-text citations like (Source: ...) or [Source: ...]
+                    answer = re.sub(r'\(Source:.*?\)', '', answer).strip()
+                    answer = re.sub(r'\[Source:.*?\]', '', answer).strip()
                         
                     return {'answer': answer, 'thinking': thinking}
             
