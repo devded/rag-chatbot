@@ -14,6 +14,60 @@ A modular Retrieval-Augmented Generation (RAG) chatbot built with **Streamlit**,
 -   **Configurable Ingestion**: Adjust chunk size and overlap for your specific documents.
 -   **Modular Codebase**: Organized into clear services and UI components.
 
+## System Design
+
+### High-Level Architecture
+The application follows a modular service-oriented architecture, separating the UI from core logic.
+
+```mermaid
+graph TD
+    User((User)) --> Streamlit[Streamlit Frontend]
+    
+    subgraph "Service Layer"
+        Streamlit --> IngestionService[Ingestion Service]
+        Streamlit --> VectorDBService[Vector DB Service]
+        Streamlit --> ChatService[Chat Service]
+    end
+    
+    subgraph "Core Components"
+        IngestionService --> Ingestor[Ingestor]
+        Ingestor --> Utils[File Utils / OCR]
+        Ingestor --> ChromaDB[(ChromaDB)]
+        
+        VectorDBService --> VectorStore[VectorStore Wrapper]
+        VectorStore --> ChromaDB
+        
+        ChatService --> GroqAPI[Groq API]
+    end
+    
+    DataDir[/Data Directory/] --> Ingestor
+```
+
+### RAG Flow
+The following sequence diagram illustrates the Retrieval-Augmented Generation process during a chat session.
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant S as Streamlit UI
+    participant V as VectorDBService
+    participant C as ChatService
+    participant LLM as Groq LLM (Cloud)
+    participant DB as ChromaDB (Local)
+
+    U->>S: Enter Message
+    S->>V: query(user_input)
+    V->>DB: search similarity
+    DB-->>V: return top chunks
+    V-->>S: contexts retrieved
+    
+    S->>C: generate_response(query, contexts)
+    C->>LLM: prompt (system + context + query)
+    LLM-->>C: completion (thinking + answer)
+    C-->>S: parsed response
+    S->>U: Display Thinking & Answer
+```
+
 ## Prerequisites
 
 -   **Python 3.8 or higher**
